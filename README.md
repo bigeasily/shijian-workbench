@@ -54,6 +54,10 @@ npm run dev
 
 当前可使用网页版。桌面版与 Android 版筹备中。
 
+## Windows 运行与课设二次开发
+
+本机运行环境、架构与技术栈、数据库和接口现状、课设开发建议及验证记录见 [课设开发指南](docs/COURSE_PROJECT_GUIDE.md)。Windows 可使用 scripts/dev-windows.ps1 启动本地服务。
+
 ## 目录结构
 
 ```text
@@ -81,3 +85,4 @@ docs/            设计审计、交付和目录迁移记录
 ## 许可证
 
 [MIT](LICENSE)
+

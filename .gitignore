@@ -11,3 +11,6 @@ dist/
 /.trae/
 /.trae-html-share-packages/
 /.workbuddy/
+
+# Project-local development services and data
+/.runtime/
