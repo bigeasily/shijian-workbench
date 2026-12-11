@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: shijian-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: shijian
+      MYSQL_USER: shijian
+      MYSQL_PASSWORD: ${DB_PASSWORD:-shijian_local_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-shijian_root_local_password}
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - shijian_mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  shijian_mysql:

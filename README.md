@@ -12,7 +12,27 @@
 - **健康提醒**　分别设置喝水和走动的时间范围与间隔。使用桌面通知时，请允许浏览器通知并保持页面打开。
 - **主题与备份**　支持浅色、暗色主题，可将任务和主题偏好导出为 JSON 文件并导入恢复。
 
-无需登录即可使用。数据保存在当前浏览器中。换设备、换访问地址或清理浏览器数据前，可先在「系统设置 → 数据备份」导出备份。
+无需登录即可本地使用。未登录时数据保存在当前浏览器中。启动云同步服务并登录后，任务、主题与健康提醒设置会同步到 MySQL，可在其他浏览器或设备登录同一账号继续使用。换设备或清理浏览器数据前，也可在「系统设置 → 数据备份」导出备份。
+
+## 本地启动云同步
+
+前端使用 Vue 3、TypeScript 和 Vite；后端使用 Java 21、Spring Boot 4.2 与 MySQL 8。WSL 需安装 Docker Compose、Java 21 和 Maven。
+
+```sh
+docker compose up -d mysql
+mvn -f server/pom.xml spring-boot:run
+```
+
+另开一个终端启动前端：
+
+```sh
+npm ci
+npm run dev
+```
+
+打开 `http://127.0.0.1:5188`，点击右上角「登录云同步」创建账号。首次注册会把当前浏览器的数据上传；登录已有账号时会用云端数据替换当前浏览器数据。同步 API 默认通过 Vite 转发至 `http://localhost:8080`。
+
+本地开发数据库默认账号为 `shijian`，密码为 `shijian_local_password`。部署到可公开访问的服务器前，必须设置独立的 `DB_PASSWORD`、`MYSQL_ROOT_PASSWORD` 和至少 32 字节的随机 `TOKEN_SECRET`，并通过 HTTPS 提供服务。Docker Compose 会自动读取根目录 `.env`；运行 Maven 时，需先在当前 shell 中导出后端使用的环境变量。`.env` 已加入 Git 忽略列表。
 
 ## 本地运行
 

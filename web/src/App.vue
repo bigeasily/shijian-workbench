@@ -6,6 +6,8 @@ import ReviewCalendar from './components/ReviewCalendar.vue'
 import DataBackup from './components/DataBackup.vue'
 import HealthReminders from './components/HealthReminders.vue'
 import ThemeSettings from './components/ThemeSettings.vue'
+import CloudAccount from './components/CloudAccount.vue'
+import { initializeCloudSync } from './data/cloudSync'
 import { startHealthReminderScheduler } from './data/healthReminders'
 
 /** 三级类目数据结构：一级 → 二级 → 三级（三级作为内容区分段） */
@@ -87,7 +89,10 @@ const isDataBackup = computed(() => currentThird.value?.label === '数据备份'
 const isThemeSettings = computed(() => currentThird.value?.label === '主题设置')
 
 let stopHealthReminderScheduler: (() => void) | undefined
-onMounted(() => { stopHealthReminderScheduler = startHealthReminderScheduler() })
+onMounted(() => {
+  stopHealthReminderScheduler = startHealthReminderScheduler()
+  void initializeCloudSync()
+})
 onBeforeUnmount(() => stopHealthReminderScheduler?.())
 
 type TaskFilter = 'all' | 'active' | 'done'
@@ -173,6 +178,7 @@ function selectSecond(index: number) {
           <el-breadcrumb-item>{{ currentSecond.label }}</el-breadcrumb-item>
           <el-breadcrumb-item v-if="currentThird">{{ currentThird.label }}</el-breadcrumb-item>
         </el-breadcrumb>
+        <CloudAccount />
       </header>
 
       <!-- 内容版面：三级页签 + 对应内容 -->
