@@ -26,4 +26,3 @@ switch ($Service) {
     }
 }
 if ($LASTEXITCODE -ne 0) { throw "$Service exited with code $LASTEXITCODE" }
-
