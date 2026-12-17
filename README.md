@@ -39,7 +39,7 @@ npm run dev
 只需要一台装了 Docker Engine 和 Docker Compose 插件的 Linux 服务器，本机不需要 Docker。镜像内同时运行 Nginx（托管 `dist/` 并反代 `/api`）和 Spring Boot，MySQL 单独一个容器，数据保存在命名卷 `shijian_mysql` 中。
 
 ```sh
-git clone https://github.com/itcwc/shijian-workbench.git && cd shijian-workbench
+git clone https://github.com/bigeasily/shijian-workbench.git && cd shijian-workbench
 cp .env.example .env    # 修改 DB_PASSWORD / MYSQL_ROOT_PASSWORD / TOKEN_SECRET（openssl rand -base64 48）
 docker compose up -d --build
 ```
