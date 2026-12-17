@@ -783,4 +783,38 @@ async function moveCalendarFocus(event: KeyboardEvent) {
     padding-inline: 16px;
   }
 }
+
+/* 手机/平板触控：日期格子与按钮放大，避免误触 */
+@media (max-width: 1024px), (pointer: coarse) {
+  .calendar-day {
+    min-height: 82px;
+  }
+
+  .calendar-day .day-top time {
+    width: 28px;
+    height: 28px;
+  }
+
+  .review-toolbar :deep(.el-button),
+  .day-heading :deep(.el-button) {
+    min-height: 36px;
+    min-width: 36px;
+  }
+}
+
+@media (max-width: 640px) {
+  .calendar-day {
+    min-height: 62px;
+    padding: 5px 2px;
+  }
+
+  .calendar-day .day-top time {
+    width: 26px;
+    height: 26px;
+  }
+
+  .task-details summary {
+    min-height: 36px;
+  }
+}
 </style>

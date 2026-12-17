@@ -56,4 +56,16 @@ defineExpose({ focusTitle: () => titleInput.value?.focus() })
 .task-field {
   gap: 6px;
 }
+
+/* 手机/平板触控：输入框字号不小于 16px，避免 iOS 聚焦时放大页面 */
+@media (max-width: 1024px), (pointer: coarse) {
+  .task-fields :deep(.el-input__inner),
+  .task-fields :deep(.el-textarea__inner) {
+    font-size: 16px;
+  }
+
+  .task-fields :deep(.el-input__inner) {
+    min-height: 42px;
+  }
+}
 </style>

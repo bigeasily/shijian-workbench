@@ -194,6 +194,75 @@ body {
   padding: 10px;
 }
 
+.second-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.second-row .second-item {
+  flex: 1;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.second-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.second-action {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.second-action:hover {
+  background: var(--el-fill-color-light);
+  color: var(--el-color-primary);
+}
+
+.second-action.danger:hover {
+  color: var(--el-color-danger);
+}
+
+.second-add {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  margin-top: 6px;
+  border: 1px dashed var(--el-border-color);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.second-add:hover {
+  background: var(--el-fill-color-light);
+  color: var(--el-color-primary);
+  border-color: var(--el-color-primary-light-5);
+}
+
 .second-item {
   width: 100%;
   display: flex;
@@ -359,24 +428,245 @@ body {
   font-weight: 600;
 }
 
-@media (max-width: 760px) {
-  .layout.is-review {
-    display: grid;
-    grid-template-columns: 52px minmax(0, 1fr);
-    grid-template-rows: 54px minmax(0, 1fr);
+/* ===== 导航抽屉按钮（仅窄屏显示） ===== */
+.nav-toggle {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin-right: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+}
+.nav-toggle:hover {
+  background: var(--el-fill-color-light);
+  color: var(--el-color-primary);
+}
+
+.nav-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 2500;
+}
+.drawer-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.42);
+}
+.drawer-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(320px, 86vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 14px 24px;
+  overflow-y: auto;
+  background: var(--el-bg-color);
+  box-shadow: 8px 0 32px rgba(15, 23, 42, 0.18);
+}
+.drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 54px;
+  flex: 0 0 54px;
+  margin: 0 -14px;
+  padding: 0 12px 0 18px;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+.drawer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+}
+.drawer-close:hover {
+  background: var(--el-fill-color-light);
+}
+.drawer-section-label {
+  padding: 10px 4px 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+}
+.drawer-first,
+.drawer-second {
+  display: grid;
+  gap: 6px;
+}
+.drawer-first {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.drawer-first-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 10px;
+  background: var(--el-fill-color-blank);
+  color: var(--el-text-color-regular);
+  font-size: 13.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.drawer-first-item.active {
+  border-color: var(--el-color-primary-light-5);
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+  font-weight: 600;
+}
+.drawer-second-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.drawer-second-item {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--el-text-color-regular);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.drawer-second-item.active {
+  background: var(--el-color-primary-light-9);
+  color: var(--el-color-primary);
+  font-weight: 600;
+}
+.drawer-second-row .second-action {
+  width: 36px;
+  height: 36px;
+}
+.drawer-second .second-add {
+  min-height: 44px;
+  margin-top: 0;
+  font-size: 13.5px;
+}
+.nav-drawer-enter-active,
+.nav-drawer-leave-active {
+  transition: opacity 0.2s ease;
+}
+.nav-drawer-enter-active .drawer-panel,
+.nav-drawer-leave-active .drawer-panel {
+  transition: transform 0.2s ease;
+}
+.nav-drawer-enter-from,
+.nav-drawer-leave-to {
+  opacity: 0;
+}
+.nav-drawer-enter-from .drawer-panel,
+.nav-drawer-leave-to .drawer-panel {
+  transform: translateX(-100%);
+}
+
+/* ===== 手机与平板竖屏：抽屉式导航 ===== */
+@media (max-width: 1024px) {
+  .layout {
     height: 100dvh;
   }
 
-  .is-review .nav-first { grid-row: 1 / -1; width: 52px; min-width: 0; }
-  .is-review .brand { height: 54px; flex-basis: 54px; justify-content: center; padding: 0; }
-  .is-review .brand-name, .is-review .first-label, .is-review .collapse-label { display: none; }
-  .is-review .first-menu, .is-review .first-foot { padding-inline: 6px; }
-  .is-review .first-item, .is-review .collapse-btn { justify-content: center; padding-inline: 0; }
-  .is-review .nav-second { grid-column: 2; grid-row: 1; width: auto; flex-direction: row; align-items: center; border-right: 0; border-bottom: 1px solid var(--border); }
-  .is-review .second-title { display: none; }
-  .is-review .second-menu { display: flex; gap: 6px; padding: 6px 10px; }
-  .is-review .second-item { width: auto; margin: 0; padding: 9px 12px; white-space: nowrap; }
-  .is-review .content { grid-column: 2; grid-row: 2; min-height: 0; }
-  .is-review .topbar { height: 42px; flex-basis: 42px; padding-inline: 14px; }
-  .is-review .content-body { padding: 18px 12px 0; }
+  .layout .nav-first,
+  .layout .nav-second {
+    display: none;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .topbar {
+    gap: 8px;
+    padding: 0 14px;
+  }
+
+  .crumb {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .content-body {
+    padding: 16px 16px 12px;
+  }
+
+  .third-tabs {
+    margin-bottom: 12px;
+  }
+
+  .third-tab {
+    padding: 10px 14px;
+  }
+
+  .task-tabs .third-tab:first-child {
+    padding-inline-start: 0;
+  }
+}
+
+/* ===== 手机/平板触控：避免 iOS 聚焦输入框时放大页面 ===== */
+@media (max-width: 1024px), (pointer: coarse) {
+  .el-input__inner,
+  .el-textarea__inner {
+    font-size: 16px;
+  }
+}
+
+/* ===== 手机竖屏：更紧凑 ===== */
+@media (max-width: 640px) {
+  .topbar {
+    height: 52px;
+    flex-basis: 52px;
+    padding: 0 10px;
+  }
+
+  .crumb {
+    font-size: 12px;
+  }
+
+  .content-body {
+    padding: 12px 12px 8px;
+  }
+
+  .page-head h1 {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 760px) {
+  /* 复盘页在窄屏已使用抽屉导航，旧版复盘专用网格不再适用 */
+  .layout.is-review {
+    display: flex;
+  }
 }

@@ -436,6 +436,10 @@ function onCardClick(task: Task) {
 }
 .search-input {
   width: min(420px, 100%);
+  flex: 1 1 260px;
+}
+.board-head :deep(.task-color-filter) {
+  flex: 0 0 auto;
 }
 .grid-wrap {
   position: relative;
@@ -634,5 +638,131 @@ function onCardClick(task: Task) {
 }
 .ctx-item.is-danger:hover {
   background: var(--el-color-danger-light-9);
+}
+
+/* ===== 平板与手机：减少列数、放大触控目标 ===== */
+@media (max-width: 1280px) {
+  .task-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1024px) {
+  .task-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ctx-tip {
+    display: none;
+  }
+
+  .board-head :deep(.el-button) {
+    min-height: 40px;
+  }
+
+  .pin-btn {
+    top: 6px;
+    left: 6px;
+    width: 32px;
+    height: 32px;
+    opacity: 1;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .task-card {
+    padding: 16px 14px 14px 46px;
+  }
+}
+
+/* 触控设备：图钉始终显示且不占用卡片文字宽度 */
+@media (max-width: 1024px), (pointer: coarse) {
+  .task-card {
+    padding: 16px 18px;
+  }
+
+  .pin-btn {
+    top: 8px;
+    right: 8px;
+    left: auto;
+    width: 30px;
+    height: 30px;
+    opacity: 1;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--el-text-color-placeholder);
+  }
+
+  .pin-btn.is-pinned {
+    background: var(--el-color-primary);
+    border-color: var(--el-color-primary);
+  }
+
+  .card-top {
+    padding-right: 28px;
+  }
+}
+
+@media (max-width: 640px) {
+  .task-card {
+    padding: 14px 12px;
+  }
+
+  .pin-btn {
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+  }
+
+  .card-top {
+    padding-right: 26px;
+  }
+}
+
+@media (max-width: 640px) {
+  .board-head {
+    gap: 8px;
+  }
+
+  .search-input {
+    flex-basis: 100%;
+    width: 100%;
+  }
+
+  /* 手机竖屏：搜索框独占一行，筛选与添加按钮在第二行平分剩余空间 */
+  .board-head :deep(.task-color-filter) {
+    flex: 1 1 0;
+    width: auto;
+    max-width: 160px;
+    min-width: 0;
+  }
+
+  .task-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .task-card {
+    aspect-ratio: auto;
+    min-height: 112px;
+  }
+
+  .card-title {
+    font-size: 14px;
+  }
+
+  .card-content {
+    margin-top: 6px;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  .ctx-item {
+    min-height: 40px;
+    font-size: 14px;
+  }
 }
 </style>

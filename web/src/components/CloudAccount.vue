@@ -70,4 +70,10 @@ async function manualSync() {
 .cloud-account { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .cloud-status { white-space: nowrap; }
 .cloud-submit { width: 100%; }
+
+@media (max-width: 640px) {
+  .cloud-account { gap: 6px; }
+  .cloud-account :deep(.el-button) { min-height: 36px; padding-inline: 10px; }
+  .cloud-status { display: none; }
+}
 </style>
