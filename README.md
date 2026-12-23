@@ -34,6 +34,27 @@ npm run dev
 
 本地开发数据库默认账号为 `shijian`，密码为 `shijian_local_password`。部署到可公开访问的服务器前，必须设置独立的 `DB_PASSWORD`、`MYSQL_ROOT_PASSWORD` 和至少 32 字节的随机 `TOKEN_SECRET`，并通过 HTTPS 提供服务。Docker Compose 会自动读取根目录 `.env`；运行 Maven 时，需先在当前 shell 中导出后端使用的环境变量。`.env` 已加入 Git 忽略列表。
 
+## 服务器部署（Docker）
+
+只需要一台装了 Docker Engine 和 Docker Compose 插件的 Linux 服务器，本机不需要 Docker。镜像内同时运行 Nginx（托管 `dist/` 并反代 `/api`）和 Spring Boot，MySQL 单独一个容器，数据保存在命名卷 `shijian_mysql` 中。
+
+```sh
+git clone https://github.com/bigeasily/shijian-workbench.git && cd shijian-workbench
+cp .env.example .env    # 修改 DB_PASSWORD / MYSQL_ROOT_PASSWORD / TOKEN_SECRET（openssl rand -base64 48）
+docker compose up -d --build
+```
+
+容器默认只监听宿主机 `127.0.0.1:80`（`APP_PORT` 可改）。公网访问请在前面的宿主机 Nginx 或 Caddy 上加 HTTPS 反向代理到 `127.0.0.1:80`，或在安全组/防火墙中放行对应端口。
+
+以后更新：
+
+```sh
+git pull
+docker compose up -d --build
+```
+
+数据库数据在 `shijian_mysql` 卷中，重建容器不会丢失。`docker compose down` 只停容器，`docker compose down -v` 会连同数据库一起删除，慎用。查看日志：`docker compose logs -f app`。备份数据库：`docker compose exec mysql sh -c 'mysqldump -uroot -p"$MYSQL_ROOT_PASSWORD" shijian' > backup.sql`。
+
 ## 本地运行
 
 使用 Node.js 24 和 npm。
@@ -53,6 +74,10 @@ npm run dev
 - `npm run preview:site` 在 `http://127.0.0.1:5181` 预览完整站点；请先运行 `npm run build`。
 
 当前可使用网页版。桌面版与 Android 版筹备中。
+
+## Windows 运行与课设二次开发
+
+本机运行环境、架构与技术栈、数据库和接口现状、课设开发建议及验证记录见 [课设开发指南](docs/COURSE_PROJECT_GUIDE.md)。Windows 可使用 scripts/dev-windows.ps1 启动本地服务。
 
 ## 目录结构
 

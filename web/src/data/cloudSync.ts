@@ -1,12 +1,12 @@
 import { nextTick, reactive, watch } from 'vue'
-import { healthReminderSettings, saveHealthReminderSettings, type HealthReminderSettings } from './healthReminders'
+import { parseReminderSettings, reminderSettings, saveReminderSettings, type ReminderSettings } from './healthReminders'
 import { parseTaskBackup } from './taskBackup'
 import { saveTheme, workbenchTheme, type WorkbenchTheme } from './theme'
 import { restoreTasks, tasks, type Task } from './taskStore'
 
 const SESSION_KEY = 'wb_cloud_session_v1'
 const API_BASE = `${import.meta.env.VITE_API_BASE_URL ?? ''}/api`
-type RemoteSnapshot = { tasks?: Task[]; theme?: WorkbenchTheme; reminders?: HealthReminderSettings }
+type RemoteSnapshot = { tasks?: Task[]; theme?: WorkbenchTheme; reminders?: ReminderSettings }
 type AuthResult = { token: string; username: string; created: boolean }
 
 export const cloudSession = reactive({
@@ -61,7 +61,7 @@ function snapshot(): RemoteSnapshot {
   return {
     tasks: JSON.parse(JSON.stringify(tasks.value)) as Task[],
     theme: workbenchTheme.value,
-    reminders: JSON.parse(JSON.stringify(healthReminderSettings.value)) as HealthReminderSettings,
+    reminders: JSON.parse(JSON.stringify(reminderSettings.value)) as ReminderSettings,
   }
 }
 
@@ -71,7 +71,7 @@ function applySnapshot(data: RemoteSnapshot) {
     restoreTasks(parsed.tasks)
     if (parsed.theme) saveTheme(parsed.theme)
   }
-  if (data.reminders) saveHealthReminderSettings(data.reminders)
+  if (data.reminders) saveReminderSettings(parseReminderSettings(data.reminders))
 }
 
 async function pushSnapshot() {
@@ -97,7 +97,7 @@ function startWatchers() {
   watchersStarted = true
   watch(tasks, schedulePush, { deep: true })
   watch(workbenchTheme, schedulePush)
-  watch(healthReminderSettings, schedulePush, { deep: true })
+  watch(reminderSettings, schedulePush, { deep: true })
 }
 
 async function hydrateFromServer() {

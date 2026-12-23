@@ -5,9 +5,13 @@ dist/
 *.tsbuildinfo
 .env
 .env.*
+!.env.example
 *.local
 *.log
 /.screenshots/
 /.trae/
 /.trae-html-share-packages/
 /.workbuddy/
+
+# Project-local development services and data
+/.runtime/

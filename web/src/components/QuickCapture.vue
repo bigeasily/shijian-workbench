@@ -269,4 +269,25 @@ function submit() {
   opacity: 0;
   transform: translateY(8px) scale(0.96);
 }
+
+/* 手机/平板触控：放大点击目标与输入框字号（避免 iOS 聚焦时放大页面） */
+@media (max-width: 1024px), (pointer: coarse) {
+  .qc-fab {
+    width: 48px;
+    height: 48px;
+  }
+
+  .qc-fab > :deep(.el-icon) {
+    font-size: 22px;
+  }
+
+  .qc-panel {
+    padding: 16px 16px 18px;
+  }
+
+  .qc-foot :deep(.el-button) {
+    min-height: 40px;
+    padding-inline: 16px;
+  }
+}
 </style>

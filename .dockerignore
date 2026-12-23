@@ -1,0 +1,16 @@
+.git
+.gitignore
+.github
+node_modules
+dist
+product-site
+server/target
+.runtime
+*.log
+.env
+.env.*
+.screenshots
+docs
+site
+desktop
+mobile

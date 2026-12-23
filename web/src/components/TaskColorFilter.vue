@@ -87,4 +87,15 @@ const counts = computed(() => {
   color: var(--el-text-color-secondary);
   font-variant-numeric: tabular-nums;
 }
+
+/* el-select 的 width 由 CSS 变量驱动，需一并覆盖变量 */
+@media (max-width: 640px) {
+  .task-color-filter {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 160px;
+    --el-select-width: 100%;
+  }
+}
 </style>
