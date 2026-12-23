@@ -14,7 +14,7 @@ import java.time.Instant;
 @RestController
 @RequestMapping("/api/sync")
 public class SyncController {
-    private static final int MAX_SNAPSHOT_BYTES = 1_000_000;
+    private static final int MAX_SNAPSHOT_BYTES = 10_000_000;
     private final UserSnapshotRepository snapshots;
     private final ObjectMapper mapper;
     public SyncController(UserSnapshotRepository snapshots, ObjectMapper mapper) { this.snapshots = snapshots; this.mapper = mapper; }
@@ -36,7 +36,7 @@ public class SyncController {
         try {
             String json = mapper.writeValueAsString(data);
             if (json.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > MAX_SNAPSHOT_BYTES)
-                throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "同步数据超过 1 MB 限制");
+                throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "同步数据超过 10 MB 限制");
             UserSnapshot row = snapshots.findById(userId).orElseGet(() -> new UserSnapshot(userId, json));
             row.replace(json);
             snapshots.save(row);

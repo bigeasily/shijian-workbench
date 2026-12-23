@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import type { InputInstance } from 'element-plus'
 import { ref, useId } from 'vue'
-import type { TaskColor } from '../data/taskStore'
+import type { TaskColor, TaskImage } from '../data/taskStore'
 import TaskColorPicker from './TaskColorPicker.vue'
+import TaskContentEditor from './TaskContentEditor.vue'
 
-defineProps<{ rows: number; resize?: 'none' | 'vertical' }>()
+defineProps<{ rows: number; resize?: 'none' | 'vertical'; compact?: boolean }>()
 const emit = defineEmits<{ submit: [] }>()
 const title = defineModel<string>('title', { required: true })
 const content = defineModel<string>('content', { required: true })
+const images = defineModel<TaskImage[]>('images', { default: () => [] })
 const color = defineModel<TaskColor>('color', { required: true })
 
 const id = useId()
 const titleInput = ref<InputInstance>()
+const contentEditor = ref<InstanceType<typeof TaskContentEditor>>()
 defineExpose({ focusTitle: () => titleInput.value?.focus() })
 </script>
 
@@ -28,14 +31,21 @@ defineExpose({ focusTitle: () => titleInput.value?.focus() })
       />
     </div>
     <div class="task-field">
-      <el-text tag="label" :for="`${id}-content`" size="small">内容</el-text>
-      <el-input
-        :id="`${id}-content`"
+      <el-text
+        :id="`${id}-content-label`"
+        tag="label"
+        size="small"
+        class="content-label"
+        @click="contentEditor?.focus()"
+      >内容</el-text>
+      <TaskContentEditor
+        ref="contentEditor"
         v-model="content"
-        type="textarea"
+        v-model:images="images"
         :rows="rows"
-        :resize="resize"
-        placeholder="补充任务内容（可选）"
+        :compact="compact"
+        :editor-id="`${id}-content`"
+        :aria-labelledby="`${id}-content-label`"
       />
     </div>
     <TaskColorPicker v-model="color" show-label />
@@ -55,6 +65,11 @@ defineExpose({ focusTitle: () => titleInput.value?.focus() })
 
 .task-field {
   gap: 6px;
+}
+
+.content-label {
+  width: fit-content;
+  cursor: pointer;
 }
 
 /* 手机/平板触控：输入框字号不小于 16px，避免 iOS 聚焦时放大页面 */

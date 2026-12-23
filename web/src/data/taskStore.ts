@@ -2,11 +2,19 @@ import { ref, watch } from 'vue'
 
 /** 任务数据层：只做任务记录（标题 + 内容 + 完成），localStorage 持久化 */
 
+export interface TaskImage {
+  id: string
+  dataUrl: string
+  name?: string
+}
+
 export interface Task {
   id: string
   title: string
   /** 任务内容 / 摘要详情 */
   content: string
+  /** 附带的截图（压缩后的 Data URL） */
+  images?: TaskImage[]
   done: boolean
   /** 标记完成时的本地日期，格式为 YYYY-MM-DD */
   completedOn?: string
@@ -83,16 +91,38 @@ export function loadTasks(): Task[] {
       const data = JSON.parse(raw)
       if (Array.isArray(data)) {
         return data.map(
-          (d: Partial<Task> & { id?: string }): Task => ({
-            id: d.id ?? `t_${Date.now()}`,
-            title: d.title ?? '',
-            content: d.content ?? '',
-            done: !!d.done,
-            completedOn: d.done && typeof d.completedOn === 'string' ? d.completedOn : undefined,
-            pinned: !!d.pinned,
-            color: isTaskColor(d.color) ? d.color : 'info',
-            createdAt: d.createdAt ?? todayStr(),
-          }),
+          (d: Partial<Task> & { id?: string }): Task => {
+            const images = Array.isArray(d.images)
+              ? d.images.filter(
+                  (img): img is TaskImage =>
+                    typeof img === 'object' &&
+                    img !== null &&
+                    typeof img.id === 'string' &&
+                    img.id.trim() !== '' &&
+                    typeof img.dataUrl === 'string' &&
+                    img.dataUrl.startsWith('data:image/'),
+                )
+              : []
+            return {
+              id: d.id ?? `t_${Date.now()}`,
+              title: d.title ?? '',
+              content: d.content ?? '',
+              ...(images.length
+                ? {
+                    images: images.map((img) => ({
+                      id: img.id,
+                      dataUrl: img.dataUrl,
+                      ...(typeof img.name === 'string' ? { name: img.name } : {}),
+                    })),
+                  }
+                : {}),
+              done: !!d.done,
+              completedOn: d.done && typeof d.completedOn === 'string' ? d.completedOn : undefined,
+              pinned: !!d.pinned,
+              color: isTaskColor(d.color) ? d.color : 'info',
+              createdAt: d.createdAt ?? todayStr(),
+            }
+          },
         )
       }
     }
@@ -151,13 +181,15 @@ function saveTasks(items: Task[]) {
 
 /** 全局共享任务列表：任务看板与快捷创建入口共用，任何页面创建都会实时同步 */
 export const tasks = ref<Task[]>(loadInitialTasks())
+export const taskStorageError = ref('')
 watch(
   tasks,
   (v) => {
     try {
       saveTasks(v)
+      taskStorageError.value = ''
     } catch {
-      /* ignore */
+      taskStorageError.value = '浏览器本地存储空间不足，部分截图可能未能保存，请删除不需要的截图或导出备份后清理。'
     }
   },
   { deep: true },
@@ -167,6 +199,7 @@ export function restoreTasks(restoredTasks: Task[]) {
   try {
     localStorage.setItem(CALENDAR_EXAMPLES_KEY, '1')
     saveTasks(restoredTasks)
+    taskStorageError.value = ''
   } catch {
     throw new Error('写入浏览器存储失败，任务未导入。')
   }
@@ -182,13 +215,14 @@ export function toggleTaskDone(id: string) {
 }
 
 /** 快捷创建任务（供快速添加框与全局浮动入口调用） */
-export function addTask(title: string, content = '', color: TaskColor = 'info') {
+export function addTask(title: string, content = '', color: TaskColor = 'info', images?: TaskImage[]) {
   const t = title.trim()
   if (!t) return
   tasks.value.unshift({
     id: `t_${Date.now()}`,
     title: t,
     content,
+    ...(images?.length ? { images: images.map((img) => ({ ...img })) } : {}),
     done: false,
     pinned: false,
     color,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { addTask, type TaskColor } from '../data/taskStore'
+import { addTask, type TaskColor, type TaskImage } from '../data/taskStore'
 import TaskFields from './TaskFields.vue'
 
 const BUTTON_RADIUS = 20 // Element Plus large 圆形按钮的半径
@@ -18,6 +18,7 @@ type Placement = Point & { edge: Edge | null }
 const open = ref(false)
 const title = ref('')
 const content = ref('')
+const images = ref<TaskImage[]>([])
 const color = ref<TaskColor>('info')
 const taskFields = ref<InstanceType<typeof TaskFields>>()
 const viewport = ref({ width: window.innerWidth, height: window.innerHeight })
@@ -140,9 +141,15 @@ function submit() {
     ElMessage.warning('先写个标题')
     return
   }
-  addTask(title.value, content.value.trim(), color.value)
+  addTask(
+    title.value,
+    content.value.trim(),
+    color.value,
+    images.value.length ? images.value : undefined,
+  )
   title.value = ''
   content.value = ''
+  images.value = []
   color.value = 'info'
   open.value = false
   ElMessage.success('已记录到任务')
@@ -159,9 +166,11 @@ function submit() {
           ref="taskFields"
           v-model:title="title"
           v-model:content="content"
+          v-model:images="images"
           v-model:color="color"
           :rows="4"
           resize="none"
+          compact
           @submit="submit"
         />
         <div class="qc-foot">

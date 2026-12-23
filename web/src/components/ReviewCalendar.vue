@@ -1,13 +1,19 @@
 <script setup lang="ts">
 import { CalendarDays, CheckCheck, ChevronLeft, ChevronRight, Layers, ListChecks } from 'lucide-vue-next'
 import { computed, nextTick, ref } from 'vue'
-import { colorHex, fmt, tasks, type Task, type TaskColor } from '../data/taskStore'
+import { colorHex, fmt, tasks, type Task, type TaskColor, type TaskImage } from '../data/taskStore'
 import TaskColorFilter from './TaskColorFilter.vue'
+import TaskRichContent from './TaskRichContent.vue'
 
 const selectedDate = ref(new Date())
 const selectedColors = ref<TaskColor[]>([])
 const showExamples = ref(false)
 const calendarGrid = ref<HTMLDivElement>()
+const previewViewer = ref<{ urls: string[]; index: number } | null>(null)
+
+function openImagePreview(images: TaskImage[], index: number) {
+  previewViewer.value = { urls: images.map((img) => img.dataUrl), index }
+}
 const weekdays = ['一', '二', '三', '四', '五', '六', '日']
 const selectedKey = computed(() => fmt(selectedDate.value))
 const monthKey = computed(() => selectedKey.value.slice(0, 7))
@@ -224,10 +230,22 @@ async function moveCalendarFocus(event: KeyboardEvent) {
               <div class="task-body">
                 <el-text tag="h4">{{ task.title }}</el-text>
                 <el-text v-if="isExample(task)" class="example-tag" size="small" type="info">示例记录 · 不计入统计</el-text>
-                <details v-if="task.content" class="task-details">
+                <details v-if="task.content || task.images?.length" class="task-details">
                   <summary><el-text size="small" type="info">任务详情</el-text></summary>
                   <el-scrollbar class="task-detail-scrollbar" max-height="280px" aria-label="任务详情内容" tabindex="0">
-                    <el-text tag="p" class="task-content">{{ task.content }}</el-text>
+                    <el-text v-if="task.content" tag="p" class="task-content"><TaskRichContent :content="task.content" /></el-text>
+                    <div v-if="task.images?.length" class="task-images">
+                      <button
+                        v-for="(img, idx) in task.images"
+                        :key="img.id"
+                        type="button"
+                        class="task-thumb-btn"
+                        :title="img.name ? `预览 ${img.name}` : '查看截图'"
+                        @click="openImagePreview(task.images!, idx)"
+                      >
+                        <img :src="img.dataUrl" :alt="img.name || '任务截图'" />
+                      </button>
+                    </div>
                   </el-scrollbar>
                 </details>
               </div>
@@ -243,6 +261,16 @@ async function moveCalendarFocus(event: KeyboardEvent) {
         </aside>
       </div>
     </section>
+
+    <el-image-viewer
+      v-if="previewViewer"
+      :url-list="previewViewer.urls"
+      :initial-index="previewViewer.index"
+      :z-index="4000"
+      teleported
+      hide-on-click-modal
+      @close="previewViewer = null"
+    />
   </el-scrollbar>
 </template>
 
@@ -632,6 +660,45 @@ async function moveCalendarFocus(event: KeyboardEvent) {
   padding: 10px 16px 10px 10px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.task-images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+
+.task-content + .task-images {
+  padding-top: 2px;
+}
+
+.task-details .task-images:first-child {
+  padding-top: 10px;
+}
+
+.task-thumb-btn {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--el-bg-color);
+  cursor: zoom-in;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.task-thumb-btn:hover {
+  border-color: var(--el-color-primary);
+  transform: scale(1.04);
+}
+
+.task-thumb-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .day-empty {

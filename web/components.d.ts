@@ -24,6 +24,7 @@ declare module 'vue' {
     ElForm: typeof import('element-plus/es')['ElForm']
     ElFormItem: typeof import('element-plus/es')['ElFormItem']
     ElIcon: typeof import('element-plus/es')['ElIcon']
+    ElImageViewer: typeof import('element-plus/es')['ElImageViewer']
     ElInput: typeof import('element-plus/es')['ElInput']
     ElInputNumber: typeof import('element-plus/es')['ElInputNumber']
     ElOption: typeof import('element-plus/es')['ElOption']
@@ -43,7 +44,9 @@ declare module 'vue' {
     TaskBoard: typeof import('./src/components/TaskBoard.vue')['default']
     TaskColorFilter: typeof import('./src/components/TaskColorFilter.vue')['default']
     TaskColorPicker: typeof import('./src/components/TaskColorPicker.vue')['default']
+    TaskContentEditor: typeof import('./src/components/TaskContentEditor.vue')['default']
     TaskFields: typeof import('./src/components/TaskFields.vue')['default']
+    TaskRichContent: typeof import('./src/components/TaskRichContent.vue')['default']
     ThemeSettings: typeof import('./src/components/ThemeSettings.vue')['default']
   }
 }

@@ -2,9 +2,11 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import { Pin } from 'lucide-vue-next'
-import { addTask as createTask, colorHex, tasks, toggleTaskDone, type Task, type TaskColor } from '../data/taskStore'
+import { addTask as createTask, colorHex, taskStorageError, tasks, toggleTaskDone, type Task, type TaskColor, type TaskImage } from '../data/taskStore'
+import { stripTaskContentMarkup } from '../data/taskContent'
 import TaskColorFilter from './TaskColorFilter.vue'
 import TaskFields from './TaskFields.vue'
+import TaskRichContent from './TaskRichContent.vue'
 
 /* ---------- 筛选（由内容区三级页签驱动） ---------- */
 const props = defineProps<{
@@ -15,10 +17,16 @@ const search = ref('')
 const selectedColors = ref<TaskColor[]>([])
 const keyword = computed(() => search.value.trim().toLowerCase())
 
+watch(taskStorageError, (msg) => {
+  if (!msg) return
+  ElMessage.error(msg)
+  taskStorageError.value = ''
+})
+
 const availableTasks = computed(() => tasks.value.filter((task) => {
   if (props.filter !== 'all' && task.done !== (props.filter === 'done')) return false
   return !keyword.value || task.title.toLowerCase().includes(keyword.value) ||
-    task.content.toLowerCase().includes(keyword.value)
+    stripTaskContentMarkup(task.content).toLowerCase().includes(keyword.value)
 }))
 
 const filteredTasks = computed(() => {
@@ -43,25 +51,38 @@ function removeTask(id: string) {
 
 const taskDialogVisible = ref(false)
 const taskFields = ref<InstanceType<typeof TaskFields>>()
-const taskForm = ref({ id: '', title: '', content: '', color: 'info' as TaskColor })
+const taskForm = ref({ id: '', title: '', content: '', images: [] as TaskImage[], color: 'info' as TaskColor })
+const previewViewer = ref<{ urls: string[]; index: number } | null>(null)
+
+function openImagePreview(images: TaskImage[], index: number) {
+  previewViewer.value = { urls: images.map((img) => img.dataUrl), index }
+}
 
 function openAdd() {
-  taskForm.value = { id: '', title: '', content: '', color: 'info' }
+  taskForm.value = { id: '', title: '', content: '', images: [], color: 'info' }
   taskDialogVisible.value = true
 }
 
 function openDetail(task: Task) {
-  taskForm.value = { id: task.id, title: task.title, content: task.content, color: task.color }
+  taskForm.value = {
+    id: task.id,
+    title: task.title,
+    content: task.content,
+    images: task.images ? task.images.map((img) => ({ ...img })) : [],
+    color: task.color,
+  }
   taskDialogVisible.value = true
 }
 
 function saveTaskForm() {
-  const { id, title, content, color } = taskForm.value
+  const { id, title, content, images, color } = taskForm.value
+  const nextImages = images.length ? images.map((img) => ({ ...img })) : undefined
   if (id) {
     const task = tasks.value.find((item) => item.id === id)
     if (task) {
       task.title = title.trim() || task.title
       task.content = content
+      task.images = nextImages
       task.color = color
     }
   } else {
@@ -69,7 +90,7 @@ function saveTaskForm() {
       ElMessage.warning('先写个标题')
       return
     }
-    createTask(title, content, color)
+    createTask(title, content, color, nextImages)
     ElMessage.success('已添加任务')
   }
   taskDialogVisible.value = false
@@ -344,7 +365,30 @@ function onCardClick(task: Task) {
                 <span class="color-dot" :style="{ background: colorHex(item.task.color) }" />
                 <span class="card-title" :title="item.task.title">{{ item.task.title }}</span>
               </div>
-              <div v-if="item.task.content" class="card-content">{{ item.task.content }}</div>
+              <div v-if="item.task.content" class="card-content"><TaskRichContent :content="item.task.content" /></div>
+              <div v-if="item.task.images?.length" class="card-images">
+                <button
+                  v-for="(img, idx) in item.task.images.slice(0, 3)"
+                  :key="img.id"
+                  type="button"
+                  class="card-thumb-btn"
+                  :title="img.name ? `预览 ${img.name}` : '查看截图'"
+                  @pointerdown.stop
+                  @click.stop="openImagePreview(item.task.images!, idx)"
+                >
+                  <img :src="img.dataUrl" :alt="img.name || '任务截图'" />
+                </button>
+                <button
+                  v-if="item.task.images.length > 3"
+                  type="button"
+                  class="card-thumb-more"
+                  title="查看全部截图"
+                  @pointerdown.stop
+                  @click.stop="openImagePreview(item.task.images!, 3)"
+                >
+                  +{{ item.task.images.length - 3 }}
+                </button>
+              </div>
             </div>
           </template>
         </div>
@@ -376,6 +420,7 @@ function onCardClick(task: Task) {
         ref="taskFields"
         v-model:title="taskForm.title"
         v-model:content="taskForm.content"
+        v-model:images="taskForm.images"
         v-model:color="taskForm.color"
         :rows="taskForm.id ? 14 : 10"
         @submit="saveTaskForm"
@@ -385,6 +430,16 @@ function onCardClick(task: Task) {
         <el-button type="primary" @click="saveTaskForm">{{ taskForm.id ? '保存' : '添加任务' }}</el-button>
       </template>
     </el-dialog>
+
+    <el-image-viewer
+      v-if="previewViewer"
+      :url-list="previewViewer.urls"
+      :initial-index="previewViewer.index"
+      :z-index="4000"
+      teleported
+      hide-on-click-modal
+      @close="previewViewer = null"
+    />
 
     <!-- 右键菜单 -->
     <Teleport to="body">
@@ -534,6 +589,45 @@ function onCardClick(task: Task) {
   color: var(--el-text-color-regular);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.card-images {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.card-thumb-btn,
+.card-thumb-more {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--el-border-color-light);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--el-fill-color-lighter);
+  cursor: zoom-in;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.card-thumb-btn:hover,
+.card-thumb-more:hover {
+  border-color: var(--el-color-primary);
+  transform: scale(1.04);
+}
+.card-thumb-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.card-thumb-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--el-text-color-secondary);
 }
 /* 图钉：半入侵卡片左上角，圆形钉头一半露在卡片顶边外 */
 .pin-btn {

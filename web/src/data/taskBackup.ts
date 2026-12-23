@@ -1,4 +1,4 @@
-import { fmt, isTaskColor, restoreTasks, type Task } from './taskStore'
+import { fmt, isTaskColor, restoreTasks, type Task, type TaskImage } from './taskStore'
 import { isWorkbenchTheme, saveTheme, workbenchTheme, type WorkbenchTheme } from './theme'
 
 const BACKUP_FORMAT = 'workbench-backup'
@@ -28,11 +28,19 @@ function isCompletionDate(value: unknown): value is string {
     fmt(new Date(`${value}T00:00:00`)) === value
 }
 
+function isTaskImage(value: unknown): value is TaskImage {
+  return isRecord(value) &&
+    typeof value.id === 'string' && value.id.trim() !== '' &&
+    typeof value.dataUrl === 'string' && value.dataUrl.startsWith('data:image/') &&
+    (value.name === undefined || typeof value.name === 'string')
+}
+
 function isBackupTask(value: unknown): value is Task {
   return isRecord(value) &&
     typeof value.id === 'string' && value.id.trim() !== '' &&
     typeof value.title === 'string' &&
     typeof value.content === 'string' &&
+    (value.images === undefined || (Array.isArray(value.images) && value.images.every(isTaskImage))) &&
     typeof value.done === 'boolean' &&
     typeof value.pinned === 'boolean' &&
     isTaskColor(value.color) &&
