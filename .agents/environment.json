@@ -1,0 +1,9 @@
+{
+  "install": "npm ci --no-audit --no-fund && mvn -f server/pom.xml -B -q dependency:go-offline",
+  "terminals": [
+    {
+      "name": "Web Dev Server",
+      "command": "npm run dev"
+    }
+  ]
+}
